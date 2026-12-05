@@ -1,0 +1,12 @@
+/* Shared TREERA chrome; customer content and brand palette are not styled here. */
+:root {
+  --tr-deep: #0d0d0d;
+  --tr-bone: #f5f5f0;
+  --tr-moss: #1c3d2a;
+  --tr-live: #5aaf78;
+  --tr-display: "Cormorant Garamond", Cormorant, "EB Garamond", Garamond, Georgia, serif;
+  --tr-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+  --tr-radius: 2px;
+  --tr-touch: 44px;
+  --tr-shadow: 0 16px 38px rgb(0 0 0 / 24%);
+}

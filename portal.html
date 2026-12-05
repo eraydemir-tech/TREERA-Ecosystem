@@ -1,0 +1,204 @@
+<!doctype html><html lang="tr"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data: blob:; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="./portal-foundation.css">
+<link rel="stylesheet" href="./portal.css">
+<title>TREERA OS · Çalışır Panel Önizlemesi</title>
+<script src="./portal.js" defer></script>
+<meta name="robots" content="noindex,nofollow">
+</head><body>
+
+
+
+
+<div class="wrap" id="outerPanel">
+  <header class="top">
+    <div class="mark">
+      <a id="public-home" href="./" class="wordmark" title="Treera ana sayfasına dön">treera<i>.os</i></a>
+      <span class="label" id="today">—</span>
+    </div>
+    <div class="tools">
+      <span id="fresh">Notion bekleniyor</span>
+      <button class="tbtn" id="approvals" type="button" data-open="approvals" hidden></button>
+      <button class="tbtn" id="refresh" type="button" title="Yenile (R)">Yenile</button>
+      <button class="tbtn" id="theme" type="button">Tema · Sistem</button>
+      <button class="vis-toggle" id="vis-btn" type="button" data-vis="yonetici" title="Görünürlük modu: Yönetici görünümü tüm verileri gösterir. Ekip görünümü hassas verileri gizler."><span class="vis-dot"></span><span class="vis-label">Yönetici</span></button>
+      <span class="tos-who" id="tos-who" hidden></span><button class="tbtn" id="tos-ask" type="button" hidden>Asistan</button><button class="tbtn tos-own" id="tos-team" type="button">Ekip</button><button class="vis-toggle tos-own" id="tos-view" type="button" data-vis="yonetici" title="Görünüm önizleme: ekipten birinin ne gördüğünü dene"><span class="vis-dot"></span><span class="vis-label">Yönetici</span></button>
+      <button class="tlink" id="sys-open" type="button" aria-haspopup="dialog">Sistem</button>
+    </div>
+  </header>
+
+  <div class="notice" id="perm" hidden>
+    <p id="perm-text">Panel, verileri senin Notion bağlantınla okur. Bu sayfa için bir kez izin vermen yeterli.</p>
+    <button class="tbtn" id="perm-btn" type="button">Notion'a erişim izni ver</button>
+  </div>
+  <div class="notice err" id="page-msg" hidden><p id="page-msg-text"></p><button class="tbtn" id="page-refresh" type="button">Yenile</button></div>
+
+<div class="preview-banner" role="note"><strong>ÇALIŞIR PANEL ÖNİZLEMESİ</strong><span>Örnek veri · Notion, Canva ve hesaplar bağlı değil.</span></div><nav class="tabs chips" id="tabs" aria-label="Görünüm">
+    <button class="chip" type="button" data-tab="bugun" aria-pressed="true">Bugün<span class="c" id="tab-t">–</span></button>
+    <button class="chip" type="button" data-tab="onay" aria-pressed="false">Onay masası<span class="c" id="tab-n">–</span></button>
+    <button class="chip" type="button" data-tab="main" aria-pressed="false">Genel bakış</button>
+    <button class="chip" type="button" data-tab="tasarim" aria-pressed="false">Tasarım stüdyosu</button><button class="chip" type="button" id="openCustomer" aria-haspopup="dialog">Müşteri portalı <span class="c">Demo</span></button>
+  </nav>
+  <div class="notice" id="tos-gate" hidden><p id="tos-gate-t"></p><button class="tbtn" id="tos-gate-b" type="button" hidden>Erişim iste</button></div>
+
+  <div class="views" id="view-bugun">
+    <header class="ops-intro">
+      <p class="ops-eyebrow">01 / Operasyon</p>
+      <h1 id="ops-heading" tabindex="-1">Bugün</h1>
+      <p>Önce sıradaki iş, sonra takvim ve kalan kararlar.</p>
+    </header>
+    <section class="ops-feature" aria-labelledby="ops-focus-title">
+      <div class="ops-feature-top">
+        <span class="ops-feature-label"><span class="ops-eyebrow">Sıradaki iş</span><span id="ops-focus-code" hidden></span></span>
+        <span class="ops-state" id="ops-focus-state" hidden></span>
+      </div>
+      <h2 id="ops-focus-title">Görevler okunuyor…</h2>
+      <p id="ops-focus-meta" class="ops-copy" role="status"></p>
+      <button type="button" id="ops-focus-action" class="ops-action ops-feature-link" hidden>İşi aç
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 12h12m-5-5 5 5-5 5"/></svg>
+      </button>
+    </section>
+    <div class="tgrid">
+      <section>
+        <div class="sl"><span class="label">Takvim · bugün ve yarın</span></div>
+        <div class="list cal" id="cal"><div class="empty">Takvim okunuyor…</div></div>
+      </section>
+      <section>
+        <div class="sl"><span class="label">Bugünün hamleleri</span></div>
+        <div class="moves" id="tmoves"><div class="empty">Notion okunuyor…</div></div>
+        <div class="moves" id="t-queue"></div>
+      </section>
+    </div>
+    <section>
+      <div class="sl"><span class="label">Termini bugün ya da geçmiş</span><span class="aside" id="m-due"></span></div>
+      <div class="list" id="tdue"><div class="empty">Görevler okunuyor…</div></div>
+    </section>
+    <section data-priv="owner">
+      <div class="sl"><span class="label">Sabah brifingi</span><span class="aside">Claude · takvim, işler, tahsilat ve onaylardan</span></div>
+      <div id="brief"></div>
+    </section>
+    <section>
+      <div class="sl"><span class="label">Soru turu</span><span class="aside">Claude bloke ve geciken işleri kısa sorularla çözer</span></div>
+      <div id="quiz"></div>
+    </section>
+    <section>
+      <div class="sl"><span class="label">Değişiklik sepeti</span><span class="aside" id="m-basket"></span></div>
+      <div id="basket"></div>
+    </section>
+    <section>
+      <div class="sl"><span class="label">Günü kapat</span><span class="aside">Özet + yarının 3 işi → Ana Sistem sabah okur</span></div>
+      <div id="close"></div>
+    </section>
+  </div>
+
+  <div class="views" id="view-onay" hidden>
+    <header class="ops-intro"><p class="ops-eyebrow">02 / Kararlar</p><h1 id="onay-heading" tabindex="-1">Onay masası</h1><p>Önce bekleyen kararlar. Ekip ve müşteri bildirimleri altta, ayrı durur.</p></header>
+
+    <section>
+      <div class="sl"><span class="label">Onayını bekleyenler</span><span class="aside">Hedef: 1 gün içinde karar</span></div>
+      <div class="qstat" id="q-stat"><span class="label">Onay Kuyruğu okunuyor…</span></div>
+      <div class="qlist" id="qlist"><div class="empty">Onay Kuyruğu okunuyor…</div></div>
+    </section>
+    <section>
+      <div class="sl"><span class="label">Kaydedilen kararlar</span><span class="aside">Karar kaydı yayına alındı demek değildir.</span></div>
+      <div class="qdone" id="qdone"><div class="empty">—</div></div>
+    </section>
+    <div class="ops-inboxes"><div class="rb-card" id="customerDesk"><span class="label">MÜŞTERİ PORTALI / DEMO</span><h3>Müşteri hareketleri</h3><p id="customerEmpty">Henüz örnek talep veya müşteri kararı yok.</p><ol id="customerEvents" aria-live="polite"></ol><button class="rb-launch" type="button" id="openCustomerDesk" aria-haspopup="dialog">Müşteri görünümünü aç →</button></div><div class="rb-card"><span class="label">TASARIM STÜDYOSU / ÖRNEK MARKA</span><h3>İçerik onay kutusu</h3><p>Ekipten gelen örnek içerik kartları ayrı bir kutuda açılır.</p><button class="rb-launch" type="button" data-rb-open="reviewer">Örnek Marka onaylarını aç →</button></div></div>
+  </div>
+
+  <div class="views" id="view-tasarim" hidden>
+    <div class="ds-head">
+      <div class="chips" id="ds-brands" aria-label="Marka"></div>
+      <div class="ds-tools"><button class="tbtn" id="ds-prev" type="button" aria-label="Önceki ay">‹</button><span class="mono" id="ds-month">—</span><button class="tbtn" id="ds-next" type="button" aria-label="Sonraki ay">›</button><span class="mono ds-fresh" id="ds-fresh"></span><button class="tbtn" id="ds-load" type="button">Yenile</button></div>
+    </div>
+    <div class="notice" id="ds-note" hidden><p id="ds-note-t"></p><button class="tbtn" id="ds-note-b" type="button" hidden>Notion'a bağlan</button></div>
+    <div class="ds-bar"><div><p class="ds-sentence" id="ds-sentence">—</p><p class="ds-next" id="ds-nextstep"></p></div><div class="ds-links" id="ds-links"></div></div>
+    <div class="ds-main">
+      <div class="ds-left">
+        <div class="ds-det" id="ds-det"></div>
+        <div><div class="sl"><span class="label">Kontrol</span><span class="aside" id="ds-qc-n"></span></div><div id="ds-qc"></div></div>
+      </div>
+      <div class="ds-hp"><div id="rbPilotEntry" class="rb-card"><span class="label">ÖRNEK MARKA / MOBİL PİLOT</span><h3>Takvim, grid ve onay</h3><p>Sıradaki içerik, haftalık takvim ve aylık profil provası tek yerde.</p><button class="rb-launch" type="button" data-rb-open="editor">Yan paneli aç →</button></div>
+        <div class="ds-phone"><div class="ds-prof" id="ds-prof"></div><div class="ds-stats" id="ds-stats"></div><div class="ds-grid" id="ds-grid"></div></div>
+        <p class="ds-gnote">En yeni sol üstte. Kareler marka paletinde şema; yayında gerçek çekim kullanılır.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sl"><span class="label">Marka rehberi</span><span class="aside" id="ds-g-n">Tasarım öncesi buradan bak</span></div>
+      <div class="ds-guide" id="ds-guide"></div>
+    </div>
+    <div class="ds-two">
+      <div><div class="sl"><span class="label">Açık işler</span><span class="aside" id="ds-tk-n"></span></div><div id="ds-tasks"></div></div>
+      <div><div class="sl"><span class="label">Story ve TikTok</span><span class="aside" id="ds-st-n"></span></div><div id="ds-stories"></div></div>
+    </div>
+  </div>
+
+  <div class="views" id="view-main" hidden>
+  <div class="hero">
+    <svg class="orbit" id="orbit" viewBox="0 0 400 400" role="group" aria-label="Proje yörüngesi">
+      <circle class="ring" cx="200" cy="200" r="116"/>
+      <circle class="core" cx="200" cy="200" r="44"/>
+      <rect class="diamond" x="179" y="179" width="42" height="42" transform="rotate(45 200 200)"/>
+      <text class="t1" x="200" y="198" text-anchor="middle">TREERA</text>
+      <text class="t2" x="200" y="214" text-anchor="middle">ECOSYSTEM</text>
+      <g id="nodes"></g>
+    </svg>
+    <div class="hero-r">
+      <p class="sentence" id="sentence">Notion okunuyor…</p>
+      <div>
+        <div class="label" style="margin-bottom:8px">Bugünün hamleleri</div>
+        <div class="moves" id="moves"><div class="empty">Görevler ve taahhütler okunuyor…</div></div>
+      </div>
+      <div class="ledger" aria-label="Özet">
+        <button class="cell crit" type="button" data-open="late"><span class="n" id="k-late">–</span><span class="l label"><span class="dot crit"></span>Geciken</span></button>
+        <button class="cell crit" type="button" data-open="block"><span class="n" id="k-block">–</span><span class="l label"><span class="dot crit"></span>Bloke</span></button>
+        <button class="cell attn" type="button" data-open="review"><span class="n" id="k-review">–</span><span class="l label"><span class="dot attn"></span>Onayda</span></button>
+        <button class="cell attn" type="button" data-open="contract"><span class="n" id="k-contract">–</span><span class="l label"><span class="dot attn"></span>Sözleşmesiz üretim</span></button>
+      </div>
+      <div class="legend label">
+        <span><span class="dot ok"></span>Yolunda</span><span><span class="dot attn"></span>Dikkat</span><span><span class="dot crit"></span>Kritik</span><span><span class="dot idle"></span>Beklemede</span>
+      </div>
+      <p class="label" style="margin:-16px 0 0;letter-spacing:.06em;text-transform:none">Yörüngede en acil proje saat 12'de başlar ve saat yönünde azalır. Nokta büyüklüğü açık iş sayısıdır.</p>
+    </div>
+  </div>
+
+  <section data-priv="owner">
+    <div class="sl"><span class="label">Müşteriler · tahsilat</span><span class="aside" id="m-cust"></span></div>
+    <div class="cust" id="cust"><div class="empty">Projeler okunuyor…</div></div>
+  </section>
+
+  <section>
+    <div class="sl"><span class="label">Bu hafta · <span id="week">Pzt–Paz</span></span><span class="aside" id="m-posts"></span></div>
+    <div class="week" id="weekgrid"><div class="empty">İçerik Takvimi okunuyor…</div></div>
+  </section>
+
+  <section>
+    <div class="sl"><span class="label">Detay</span><span class="aside">Kutuya bas, ayrıntı sağdan açılır</span></div>
+    <div class="tiles" id="tiles"><div class="empty">Notion okunuyor…</div></div>
+  </section>
+  </div>
+
+  <footer>
+    <span>Çevrimdışı önizleme · yalnızca örnek veri. Canlı hesaplara bağlanmaz; demo işlemleri dosya kapanınca sıfırlanır.</span>
+    <span class="mono">v2.1 · Roller + Ekip kuyruğu + Asistan · <kbd>/</kbd> ara · <kbd>G</kbd> geciken · <kbd>B</kbd> bloke · <kbd>R</kbd> yenile</span>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sh-h"><div><div class="label" id="sheet-eyebrow"></div><h2 id="sheet-title" tabindex="-1"></h2></div><button class="tbtn" id="sheet-close" type="button">Kapat</button></div>
+  <div class="sh-b" id="sheet-body"></div>
+</aside>
+
+
+
+
+<div class="scrim" id="tos-scrim" hidden></div>
+<aside class="sheet" id="tos-sheet" role="dialog" aria-modal="true" aria-labelledby="tos-sh-t" hidden>
+  <div class="sh-h"><div><div class="label" id="tos-sh-e"></div><h2 id="tos-sh-t"></h2></div><button class="tbtn" id="tos-sh-x" type="button">Kapat</button></div>
+  <div class="sh-b" id="tos-sh-b"></div>
+</aside>
+
+
+
+
+
+<div id="rbScrim" class="rb-scrim" hidden></div><aside class="rb-drawer" id="rbDrawer" aria-modal="true" role="dialog" aria-label="Örnek Marka mobil pilotu" hidden><div class="rb-drawer-head"><span>TREERA OS / ÖRNEK MARKA · DEMO</span><button id="rbClose" type="button">Kapat ×</button></div><iframe id="rbFrame" title="Örnek Marka mobil pilotu" sandbox="allow-scripts"></iframe></aside><span class="rb-hint" id="rbHint" role="status" hidden></span><div id="cpBack" class="cpback" hidden></div><aside id="cpPane" class="cppane" role="dialog" aria-modal="true" aria-label="Müşteri portalı önizlemesi" hidden><div class="cphead"><span>TREERA OS / MÜŞTERİ PORTALI · ÖRNEK VERİ</span><button id="cpClose" type="button">Panele dön ×</button></div><iframe title="Örnek marka müşteri portalı" id="cpFrame" sandbox="allow-scripts"></iframe></aside></body></html>

@@ -1,27 +1,38 @@
-# TREERA OS · Rouse Bowl geçiş paketi
+# TREERA Ecosystem
 
-## Ne hazır?
+Bu repo ana siteyi ve TREERA OS/partner portalı demolarını birlikte tutar. İçerik gerçek Supabase projesine bağlanana kadar buradaki paneller yalnızca örnek veri kullanır.
 
-- `preview/index.html`: Son tam panel demosu. Tasarım Stüdyosu → Rouse Bowl → Yan panel. Haftalık takvim, aylık grid, yerel kapak provası ve Melisa → Eray onay turu. Canlı bağlantı yok.
-- `supabase/migrations/`: İlk, eklemeli Supabase şeması: marka, marka üyeliği, içerik ve onay geçmişi. Gerçek veri veya kullanıcı eklemez.
-- `pilot/api.mjs`: Yetkili oturumla marka, takvim ve geçmiş okuyan ve onay komutlarını veritabanına ileten istemci. Tam panelin arayüzüne henüz bağlanmadı.
-- `supabase/tests/`: Veritabanı izinleri ve onay döngüsü testi. Örnek kayıtlar test sonunda geri alınır.
+| Yol | Görev |
+| --- | --- |
+| `/`, `/gizlilik.html` | Ana site, görünür Portal düğmesi ve gizlilik sayfası |
+| `/treex.html` | Eski demo giriş adresi; örnek panel ve müşteri görünümüne yönlendirir |
+| `/portal.html` | TREERA OS; Tasarım Stüdyosu ve Müşteri Portalı sekmesi |
+| `/portal-studio.html` | Haftalık takvim, aylık grid, kapak provası, örnek ekip onay akışı |
+| `/portal-customer.html` | Müşteri görünümü, yayın takvimi, teslim onayı/revize ve talepler |
+| `portal-api.mjs`, `*_pilot.sql`, `*.test.*` | Bağlantı istemcisi, migration ve yetki testleri |
 
-## Sıra
+## Tek çalışma alanı
 
-1. Özel GitHub reposunu doğrula. Önce ayrı bir dal aç; ana dala birleştirme ve otomatik yayını devre dışı tut. Repo boşsa ilk commit bu paketi içerebilir; çalışan bir repo ise kökü değiştirmeden önce mevcut dosyaları ve CI iş akışlarını incele.
-2. Supabase Dashboard’da doğru proje ve mevcut tabloları doğrula. Yalnız seçilen test projesinde bu eklemeli migration’ı dene. Var olan tablolar veya migration geçmişiyle çakışıyorsa dur; veri silme, boşaltma veya sıfırlama yok. CLI kullanılıyorsa önce uzaktaki hedefi ve dry-run çıktısını doğrula. Bu paket hiçbir uzaktaki veritabanına uygulanmadı.
-3. İki test hesabı kullan: Eray için marka rolü `reviewer`, Melisa için `editor`. Bir adet örnek Rouse Bowl içerik kartı oluştur; Melisa test hesabına ata. Hesap veya davet gönderimi bu pakette yok. Panelin tarayıcıdaki rol anahtarı yalnız demo; gerçek sürümde rol oturumun marka üyeliğinden okunacak.
-4. Supabase Auth oturumunu `pilot/api.mjs` ile bağla. Takvim önce örnek kartı okumalı. Sonra Gönder → Düzeltme iste → Tekrar gönder → Onayla akışını iki ayrı oturumda dene. Yetkisiz hesap aynı kartı okuyamamalı. Onay yayına alma değildir.
-5. Gerçek veriye geçmeden önce Notion yedeği ve sütun eşlemesi çıkar. Pilot tutarsa Rouse Bowl içeriklerinin kopyasıyla devam et; kod, tarih ve saat, durum, platform ve linkleri tek tek karşılaştır. Ham fotoğraf ve videolar Drive’da, teklif ve finans bu pilotun dışında. Notion ilk pilot boyunca durur.
-
-Tarayıcıya yalnız publishable veya eski anon anahtarı gelir. Şifre, veritabanı bağlantı dizesi, service-role/secret anahtarı ve oturum token’ı GitHub’a veya sohbet mesajına konmaz. Taslak RLS, Melisa’ya yalnız atanmış ve yetkili markadaki kartları gösterir. Eray yalnız inceleyici olduğu markaları onaylar. Kayıt geçmişi atomik, eski kart sürümüyle yazma reddedilir.
-
-## Yerel kontrol
+Claude veya Cursor’u bu repoda aç. Entegre önizlemeyi çalıştırmak için ayrı repo veya ikinci bir HTML kopyası üretme. Stüdyo ve müşteri ekranı birer kaynak dosyadır; panel bunları açar. Mevcut ana sayfa ve marka kitinin dosya yolları korunur.
 
 ```sh
 npm ci
 npm test
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-SQL testi yerel Postgres motorunda test oturumlarıyla çalışır. Canlı Supabase Auth, Dashboard ayarları, dosya depolama ve yayına alma bu paketin kapsamında doğrulanmadı. Önizleme dosyasını Chrome/Safari’de ayrıca açabilirsin.
+Yerelde `http://127.0.0.1:8080/portal.html` aç. Vercel önizlemesi hazırlanırsa aynı `/portal.html` yolunu kullan. Müşteri ekranında bir örnek talep kaydet; panele dönüp Onay Masası altındaki **Müşteri hareketleri** bölümünden gör. Örnek talepler oturumda kalır, yayımlanmaz ve mesaj göndermez.
+
+## Canlı bağlantıdan önce
+
+- Eski `treex.html` arayüzü, demo rol seçimi ve iç operasyon örnekleri yeni girişte kullanılmaz. Görsel kaynak: bu repodaki Treera marka işaretleri ve prototip paleti.
+- Müşteriye açılacak sürümde müşteri hesabı, marka üyeliği ve yalnız ekip tarafından paylaşılmış içeriklere erişim **sunucuda** doğrulanır. Ekip, müşteri ve finans erişimi ayrıdır. Bu demo üretim yetkilendirmesi değildir.
+- Mevcut migration yalnız ekip pilotunu kurar; müşteri erişimi veya gerçek veri eklemez. Supabase Auth bağlanmadan, yetkisiz hesapla erişim testi yapılmadan ve örnek veri gerçek veriyle değiştirilmeden müşteri daveti yok.
+- Public repoya gerçek müşteri verisi, oturum, veritabanı bağlantı dizesi, service role/secret anahtarı veya özel dosya bağlantısı koyma. Gerçek veriyi GitHub’a hiç koyma; sunucu tarafında kalmalı.
+
+## Tasarım veya kod incelemesine başla
+
+- **Tek rehber:** [AGENTS.md](AGENTS.md). Claude Code, [CLAUDE.md](CLAUDE.md) üzerinden aynı rehberi okur. Diğer araçlara yeni iş vermeden önce bu dosyayı okut; ikinci bir kural seti kopyalama.
+- **Yerel yayın provası:** `npm ci && npm test && npm run build` ardından `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist`. Site kaynaklarını değil, Vercel'in dağıtacağı aynı çıktı klasörünü denersin.
+- **İnceleme sırası:** Ana sayfa → Portal · Demo → Tasarım Stüdyosu ve Müşteri Portalı. Talep ve düzeltmenin ekip Onay Masası’nda göründüğünü kontrol et. Sonra görsel revizyonu sayfanın kendi CSS dosyasından yap.
+- **Sınır:** Önizleme tek oturumluk prototip. Gerçek oturum, veri taşıma, dosya erişimi ve müşteri daveti henüz yok. `styles.css` ana sitenin eski Tailwind çıktısıdır; yardımcı sınıf eklemek gerekirse `npm run css:rebuild` ile yenile, görsel regresyonu kontrol et.
