@@ -67,7 +67,7 @@
 
         <div class="flex items-center gap-4 shrink-0">
           
-          <button id="theme-btn" class="p-2 rounded-full border transition-colors duration-300 hover:opacity-80" style="border-color: var(--border); background: var(--bg2);">
+          <button id="theme-btn" class="p-2 rounded-full border transition-colors duration-300 hover:opacity-80" type="button" aria-label="Temayı değiştir" style="border-color: var(--border); background: var(--bg2);">
             
             <svg id="moon-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent2)">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -123,7 +123,7 @@
         </div>
       </section>
 
-      <section class="max-w-7xl mx-auto px-6 py-24 border-t" style="border-color: var(--border2)" id="manifesto-sec" class="section-zoom">
+      <section class="max-w-7xl mx-auto px-6 py-24 border-t" style="border-color: var(--border2)" id="manifesto-sec">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div class="lg:col-span-5">
             <span class="text-[10px] tracking-widest font-mono uppercase block mb-3" style="color: var(--accent2)" id="manifesto-tag">
@@ -184,7 +184,7 @@
         </div>
       </section>
 
-      <section class="max-w-7xl mx-auto px-6 py-24 border-t" style="border-color: var(--border2)" id="expertise-sec" class="section-zoom">
+      <section class="max-w-7xl mx-auto px-6 py-24 border-t" style="border-color: var(--border2)" id="expertise-sec">
         <div class="mb-16">
           <span class="text-[10px] tracking-widest font-mono uppercase block mb-3" style="color: var(--accent2)" id="exp-tag">
             01 — Hizmetlerimiz
@@ -242,7 +242,7 @@
                   $1,000
                 </span>
               </div>
-              <input type="range" id="budget-range" min="1000" max="1000000" step="1000" value="1000" class="w-full h-[4px] rounded-lg appearance-none cursor-pointer" style="background: var(--moss2);" style="accent-color: var(--accent2);" />
+              <input type="range" id="budget-range" aria-labelledby="lbl-calc-budget" min="1000" max="1000000" step="1000" value="1000" class="w-full h-[4px] rounded-lg appearance-none cursor-pointer" style="background:var(--moss2);accent-color:var(--accent2);" />
               <div class="flex justify-between text-[9px] font-mono mt-1" style="color: var(--text2); opacity: 0.6;">
                 <span>$1K</span>
                 <span>$500K</span>
@@ -311,14 +311,15 @@
               </div>
             </div>
 
+            <p id="calc-assumptions" class="text-xs leading-relaxed mt-4" style="color:var(--text2)">Bu bir örnek senaryodur. Sonuçlar sabit varsayımlara dayanır; gerçek performans tahmini veya garanti değildir.</p>
             <button onclick="scrollToSec('contact-sec')" class="w-full mt-4 py-3.5 text-xs text-center font-mono uppercase tracking-widest transition-colors duration-300 rounded-[2px]" style="background: var(--accent2); color: var(--bg); font-weight: 600;" id="calc-cta-btn">
-              Bu Büyümeyi Şirketinize Entegre Edin
+              Senaryoyu birlikte değerlendirelim
             </button>
           </div>
         </div>
       </section>
 
-      <section class="max-w-7xl mx-auto px-6 py-24 border-t" style="border-color: var(--border2)" id="contact-sec" class="section-zoom">
+      <section class="max-w-7xl mx-auto px-6 py-24 border-t" style="border-color: var(--border2)" id="contact-sec">
         <div class="text-center mb-16">
           <span class="text-[10px] tracking-widest font-mono uppercase block mb-3" style="color: var(--accent2);" id="contact-tag">
             03 — İletişim
@@ -414,7 +415,7 @@
             <!-- Honeypot: botlar doldurur, gerçek kullanıcılar göremez -->
             <input type="text" id="newsletter-botcheck" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none" />
             <div class="flex flex-col sm:flex-row gap-3">
-              <input type="email" id="newsletter-email" name="email" required placeholder="name@company.com" class="finput flex-1" />
+              <input type="email" id="newsletter-email" aria-label="E-posta / Email" name="email" required placeholder="name@company.com" class="finput flex-1" />
               <button type="submit" class="px-8 py-3.5 text-xs font-mono uppercase tracking-widest rounded-[2px] transition-all duration-300 shrink-0" style="background: var(--accent2); color: var(--bg); font-weight: 600;" id="btn-newsletter">
                 Katıl
               </button>
@@ -458,7 +459,7 @@
     </footer>
 
     <div id="success-toast" class="fixed bottom-8 right-8 z-50 p-4 border rounded-[2px] transition-all duration-500 transform translate-y-12 opacity-0 flex items-center justify-between gap-4 max-w-sm hidden" style="background: var(--bg2); border-color: var(--accent2);">
-      <span class="text-xs font-sans font-light tracking-wide" style="color: var(--text)" id="toast-text">
+      <span class="text-xs font-sans font-light tracking-wide" style="color: var(--text)" id="toast-text" role="status">
         ✓ BÜYÜME TALEBİ ALINDI. STRATEJİ MİMARLARIMIZ DEVREYE GİRİYOR.
       </span>
       <button onclick="hideToast()" class="p-1 hover:opacity-75 transition-opacity" style="color: var(--accent2)">

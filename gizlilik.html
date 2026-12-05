@@ -44,7 +44,12 @@
       padding-bottom: 24px; margin-bottom: 40px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    header.page img { height: 40px; width: auto; }
+    header.page img { height: auto; width: min(160px, 52%); }
+    header.page { flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; }
+    .table-wrap:focus-visible, .back:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+    a.back { min-height:44px; display:inline-flex; align-items:center; }
+    @media(max-width:420px){ .wrap{padding:24px 16px 56px} th,td{padding:8px;overflow-wrap:anywhere} }
     a.back {
       font-family: 'DM Mono', monospace;
       font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
@@ -177,7 +182,7 @@
       Sitemiz, deneyiminizi iyileştirmek amacıyla sınırlı sayıda çerez ve benzeri yerel depolama
       teknolojisi (localStorage) kullanır. Kullandığımız depolama ögeleri şunlardır:
     </p>
-    <table>
+    <div class="table-wrap" role="region" aria-label="Çerez tablosu" tabindex="0"><table>
       <thead>
         <tr><th>Öğe</th><th>Tür</th><th>Amaç</th><th>Süre</th></tr>
       </thead>
@@ -207,7 +212,7 @@
           <td>Google politikasına tabi</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
     <p>
       Sitemizde reklam veya izleme (tracking) amaçlı çerez <strong>kullanılmamaktadır</strong>.
       Çerez bandındaki "Reddet" seçeneğini kullanmanız hâlinde yalnızca sitenin çalışması için

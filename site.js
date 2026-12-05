@@ -69,7 +69,8 @@
         calcEstGain: "Tahmini Yıllık Etki Artışı",
         calcHoursSaved: "Aylık Kazanılan Operasyonel Kapasite",
         calcScore: "Ekosistem Uyum Skoru",
-        calcCTA: "Bu Büyümeyi Ekosisteme Entegre Et",
+        calcCTA: "Senaryoyu birlikte değerlendirelim",
+        calcAssumptions: "Bu bir örnek senaryodur. Sonuçlar sabit varsayımlara dayanır; gerçek performans tahmini veya garanti değildir.",
         portalText: "Portal · Demo",
         contact: "İletişim",
         footerPrivacy: "Aydınlatma Metni",
@@ -150,7 +151,8 @@
         calcEstGain: "Estimated Annual Impact Growth",
         calcHoursSaved: "Monthly Operational Capacity Gained",
         calcScore: "Ecosystem Alignment Score",
-        calcCTA: "Integrate This Growth into the Ecosystem",
+        calcCTA: "Discuss this scenario with us",
+        calcAssumptions: "This example uses fixed assumptions. It is not a forecast or a guarantee of actual performance.",
         portalText: "Portal · Demo",
         contact: "Contact",
         footerPrivacy: "Privacy Notice",
@@ -273,7 +275,7 @@
     function scrollToSec(id) {
       const el = document.getElementById(id);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       }
     }
 
@@ -667,6 +669,7 @@
       document.getElementById('lbl-hours-saved').innerText = pack.calcHoursSaved;
       document.getElementById('lbl-score').innerText = pack.calcScore;
       document.getElementById('calc-cta-btn').innerText = pack.calcCTA;
+      document.getElementById('calc-assumptions').innerText = pack.calcAssumptions;
 
       // Contact Labels
       document.getElementById('contact-tag').innerText = pack.tag03;
@@ -738,6 +741,7 @@
       const heroSec = document.getElementById('hero');
       let ticking = false;
       window.addEventListener('scroll', () => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (!ticking) {
           requestAnimationFrame(() => {
             const scrollPos = window.scrollY;
@@ -769,6 +773,7 @@
 
     // ── CARD GLOW (radial light follows mouse — tilt yok, sadece ışık) ──────
     document.addEventListener('mousemove', (e) => {
+      if (!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches) return;
       document.querySelectorAll('.expert-card').forEach(card => {
         const rect = card.getBoundingClientRect();
         if (e.clientX < rect.left - 60 || e.clientX > rect.right + 60) return;
@@ -805,6 +810,7 @@
     // ── MAGNETIC BUTTONS ──────────────────────────────────────────────────────
     document.querySelectorAll('#btn-manifesto, #btn-vectors, #btn-submit-form').forEach(btn => {
       btn.addEventListener('mousemove', (e) => {
+        if (!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches) return;
         const rect = btn.getBoundingClientRect();
         const dx = (e.clientX - rect.left - rect.width  / 2) * 0.25;
         const dy = (e.clientY - rect.top  - rect.height / 2) * 0.25;

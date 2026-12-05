@@ -26,14 +26,22 @@ const rows={
  Brief:r.id==="orange"?"Gerçek ürün, ürün detayı ve sunum. Montserrat · 4:5.":"Örnek içerik kartı.",Caption:r.id==="orange"?"Yeni ürün tanıtımı’a bir bütün, bir de yakından bakalım.":"",Görev:r.id==="orange"?[u(uid(1))]:[]})),
  queue:[{url:u(qid),Kalem:"Örnek ekip kararı · Kapak dili",Karar:"Bekliyor","date:Geldiği Tarih:start":"2026-12-10",Proje:[u(bowl)]}],z:[],commits:[]
 };
-const views=new Set();const day='2026-12-10';const events=[{summary:"Örnek · Tasarım kontrolü",start:{dateTime:day+"T15:00:00+03:00"},end:{dateTime:day+"T15:20:00+03:00"}}];
+const views=new Set();
+let demoRecordNumber=1000;const day='2026-12-10';const events=[{summary:"Örnek · Tasarım kontrolü",start:{dateTime:day+"T15:00:00+03:00"},end:{dateTime:day+"T15:20:00+03:00"}}];
 const get=(id)=>Object.values(rows).flat().find(r=>r.url&&r.url.endsWith(String(id).split('/').at(-1)));
 const result=(server,tool,args={})=>{
  if(server==="Google Calendar")return {payload:tool==="list_events"?{events}:{id:"demo-event"}};
  if(server==="Canva")return {payload:{items:[]}};
  if(tool==="notion-fetch"){const r=get(args.id);return {payload:{url:r?.url,text:r?"<properties>"+JSON.stringify(r)+"</properties>":args.id===S?"<content>Örnek panel. Canlı kayıt yok.</content>":""}}}
  if(tool==="notion-update-page"){const r=get(args.page_id);if(r)Object.assign(r,args.properties);return {payload:{ok:true}}}
- if(tool==="notion-create-pages"){return {payload:{ok:true}}}
+ if(tool==="notion-create-pages"){
+  const ds=String(args.parent?.data_source_id||"");
+  const target=ds==="00000000-0000-0000-0000-0000000003e8"?"tasks":ds==="00000000-0000-0000-0000-0000000003ee"?"queue":null;
+  if(!target||!Array.isArray(args.pages)||!args.pages.length)throw new Error("Bu kayıt türü örnek panelde desteklenmiyor.");
+  const created=args.pages.map(page=>({...page.properties,url:u(uid(demoRecordNumber++))}));
+  rows[target].push(...created);
+  return {payload:{results:created}};
+ }
  if(tool==="notion-query-data-sources"){const data=args.data||{}, key=V[data.view_url]||(String(data.data_source_url||"").startsWith("collection://")?"posts":"tasks");return {payload:{results:rows[key]||[],has_more:false}}}
  return {payload:{results:[],has_more:false}};
 };
@@ -469,6 +477,7 @@ Object.defineProperty(window,"claude",{value:shim,configurable:false,writable:fa
   let tab = ["bugun","onay","main","tasarim"].includes(store.get("tp-tab")) ? store.get("tp-tab") : "bugun";
   function showTab(t){
     tab = t; store.set("tp-tab", t);
+    document.documentElement.dataset.activeView=t;
     $("view-bugun").hidden = t!=="bugun"; $("view-onay").hidden = t!=="onay"; $("view-main").hidden = t!=="main"; $("view-tasarim").hidden = t!=="tasarim"; if(t==="tasarim") window.dispatchEvent(new Event("ds-open"));
     $("tabs").querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.tab===t)));
   }
@@ -481,32 +490,31 @@ Object.defineProperty(window,"claude",{value:shim,configurable:false,writable:fa
   function queueItems(){ return (state.queue||[]).map(r=>({ r, id:idOf(r.url), age:ageOf(r), k:r.Karar||"Bekliyor" })); }
   const ageCls = a => a==null ? "" : a>=4 ? "crit" : a>=2 ? "attn" : "ok";
   function qCard(x){
-    const a = qact[x.id] || { phase:"idle", kind:"", note:"", msg:"" };
-    const link = safeUrl(x.r.Link) ? `<a class="open" href="${esc(x.r.Link)}" target="_blank" rel="noopener">İşi aç ↗</a>` : `<span class="label">Link yok</span>`;
-    const meta = [x.r["Gönderen"]||"—", x.r["Tür"]||"", x.r.Seviye||"", x.age==null?"tarih yok":x.age===0?"bugün geldi":`${x.age} gündür bekliyor`].filter(Boolean);
-    let ctl;
-    if(a.phase==="confirm"){
-      const need = a.kind==="Revize";
-      ctl = `<div class="confirm" role="group" aria-label="Karar notu"><p><strong>${esc(a.kind)}</strong> · ${esc(x.r.Kalem||"")}</p>
-        <label class="label" for="qn-${esc(x.id)}">${need?"Revize notu (Ekip üyesi 2 Ekip Bülteni'nde görür)":"Not (isteğe bağlı)"}</label>
-        <textarea class="search" id="qn-${esc(x.id)}" data-qnote="${esc(x.id)}" placeholder="${need?"Neyin değişmesini istiyorsun?":"Kısa not"}">${esc(a.note)}</textarea>
-        ${a.msg?`<p style="color:var(--crit)">${esc(a.msg)}</p>`:""}
-        <div class="acts"><button class="qbtn yes" type="button" data-qa="save" data-q="${esc(x.id)}">Kaydet</button><button class="qbtn" type="button" data-qa="cancel" data-q="${esc(x.id)}">Vazgeç</button></div></div>`;
-    } else if(a.phase==="saving"){
-      ctl = `<div class="confirm"><p>Notion'a yazılıyor…</p></div>`;
-    } else {
-      ctl = `${a.msg?`<div class="confirm bad" aria-live="polite"><p>${esc(a.msg)}</p></div>`:""}
-        <div class="acts">${link}
-        <button class="qbtn yes" type="button" data-qa="onay" data-q="${esc(x.id)}">✓ Onay</button>
-        <button class="qbtn" type="button" data-qa="revize" data-q="${esc(x.id)}">↺ Revize</button>
-        <button class="qbtn" type="button" data-qa="ertele" data-q="${esc(x.id)}">⏸ Ertele</button>
-        <button class="qbtn" type="button" data-qa="ret" data-q="${esc(x.id)}">✗ Ret</button></div>`;
-    }
-    return `<div class="qcard ${ageCls(x.age)}"><span class="dot ${ageCls(x.age)}"></span>
-      <span class="qt">${esc(x.r.Kalem||"Adsız kalem")}</span>
-      <span class="qm">${meta.map(esc).join("<span>·</span>")}</span>
-      ${x.r.Not?`<span class="qx">${esc(String(x.r.Not).slice(0,240))}</span>`:""}
-      ${ctl}</div>`;
+    const meta=[x.r["Gönderen"],x.r["Tür"],x.age==null?"Tarih yok":x.age===0?"Bugün geldi":x.age+" gündür bekliyor"].filter(Boolean);
+    return `<article class="qcard ops-queue-card"><div class="ops-feature-top"><span class="ops-eyebrow">Karar bekliyor</span><span class="ops-state ${ageCls(x.age)}">${esc(x.age==null?"Bekliyor":x.age===0?"Bugün":x.age+" gün")}</span></div>
+      <h2 class="ops-card-name">${esc(x.r.Kalem||"Adsız kalem")}</h2>
+      ${meta.length?`<p class="ops-copy">${meta.map(esc).join(" · ")}</p>`:""}
+      <button class="ops-action" type="button" data-qd="open" data-q="${esc(x.id)}" aria-haspopup="dialog">Kararı incele <span aria-hidden="true">→</span></button></article>`;
+  }
+  function openDecision(id,focus){
+    const x=queueItems().find(q=>q.id===id);
+    if(!x||x.k!=="Bekliyor")return;
+    const a=qact[id]||={phase:"idle",kind:"",note:"",msg:""};
+    const saving=a.phase==="saving", editing=!!a.kind;
+    const status=saving?`<p class="ops-copy" role="status">Karar kaydediliyor…</p>`:a.msg?`<p class="ops-error" role="alert">${esc(a.msg)}</p>`:"";
+    const noteId="ops-decision-note";
+    const choices=[["onay","Onayla"],["revize","Düzeltme iste"],["ertele","Ertele"],["ret","Reddet"]];
+    const buttons=choices.map(([k,label])=>`<button class="ops-action${(a.kind===QK[k]||(!editing&&k==="onay"))?" primary":""}" type="button" data-qd="${k}" data-q="${esc(id)}" aria-pressed="${a.kind===QK[k]}" ${saving?"disabled":""}>${label}</button>`).join("");
+    const options=`<div class="ops-decision-choices" role="group" aria-label="Karar seçenekleri">${buttons}</div>`;
+    const form=editing?`<div class="ops-decision-form"><label for="${noteId}">${a.kind==="Revize"?"Düzeltme notu (zorunlu)":"Not (isteğe bağlı)"}</label><textarea id="${noteId}" class="search" rows="3" maxlength="600" data-qnote="${esc(id)}" data-keep="1" ${a.kind==="Revize"?"required":""} ${a.msg?"aria-invalid='true'":""} ${saving?"disabled":""}>${esc(a.note)}</textarea>
+      <div class="ops-decision-actions"><button type="button" class="ops-action" data-qd="cancel" data-q="${esc(id)}" ${saving?"disabled":""}>Vazgeç</button><button type="button" class="ops-action primary" data-qd="save" data-q="${esc(id)}" ${saving?"disabled":""}>Kararı kaydet</button></div></div>`:"";
+    const meta=`<dl class="ops-decision-meta"><dt>Durum</dt><dd>Karar bekliyor</dd><dt>Geldiği zaman</dt><dd>${esc(x.age==null?"Tarih yok":x.age===0?"Bugün":x.age+" gün önce")}</dd></dl>`;
+    const sheet=$("sheet");sheet.dataset.decision="true";sheet.dataset.busy=String(saving);
+    openSheet("Onay masası / Karar", x.r.Kalem||"Adsız kalem", `<div class="ops-decision"><p class="ops-copy">Kararın kaydedilir. Bu işlem içeriği yayına almaz.</p>${meta}${options}${form}${status}</div>`,null);
+    $("sheet-close").disabled=saving;
+    if(focus==="note") document.getElementById(noteId)?.focus();
+    if(focus==="choices") $("sheet-body").querySelector("[data-qd=onay]")?.focus();
+    if(focus==="status"){const t=$("sheet-body").querySelector("[role=status]");if(t){t.tabIndex=-1;t.focus()}}
   }
   let lastQ = "";
   function renderQueue(){
@@ -525,30 +533,41 @@ Object.defineProperty(window,"claude",{value:shim,configurable:false,writable:fa
     if(!typing) $("qlist").innerHTML = wait.length ? wait.map(qCard).join("") : `<div class="empty">Onayını bekleyen kalem yok. Ana Sistem her akşam Z raporundan ve kendi önerilerinden yenilerini ekler.</div>`;
     $("qdone").innerHTML = done.length ? done.map(x=>`<div><span class="k" style="color:var(--${x.k==="Onay"?"ok":x.k==="Revize"?"attn":x.k==="Ret"?"crit":"fg-2"})">${esc(x.k)}</span><span>${esc(x.r.Kalem||"")}</span>${x.r["date:Karar Tarihi:start"]?`<span class="code">${esc(fmtDay(dayOf(x.r["date:Karar Tarihi:start"])))}</span>`:""}</div>`).join("") : `<div class="empty" style="padding-inline:0">Uygulanmayı bekleyen karar yok.</div>`;
   }
-  $("qlist").addEventListener("input", e=>{ const id=e.target.dataset && e.target.dataset.qnote; if(id && qact[id]) qact[id].note = e.target.value; });
   $("qlist").addEventListener("click", e=>{
-    const b = e.target.closest("[data-qa]"); if(!b) return;
-    const id = b.dataset.q, k = b.dataset.qa;
-    const a = qact[id] ||= { phase:"idle", kind:"", note:"", msg:"" };
-    if(QK[k]){ a.kind=QK[k]; a.phase="confirm"; a.msg=""; }
-    else if(k==="cancel"){ a.phase="idle"; a.msg=""; }
-    else if(k==="save"){ saveQ(id); return; }
-    renderQueue(); const f=$("qlist").querySelector(`[data-qnote="${id}"]`); if(f) f.focus();
+    const button=e.target.closest("[data-qd=open]");
+    if(button)openDecision(button.dataset.q);
+  });
+  $("sheet-body").addEventListener("input",e=>{
+    const id=e.target.dataset.qnote;if(id&&qact[id]){
+      const a=qact[id];a.note=e.target.value;
+      if(e.target.value.trim()&&a.msg==="Neyin değişmesini istediğini bir cümleyle yaz."){
+        a.msg="";e.target.removeAttribute("aria-invalid");$("sheet-body").querySelector(".ops-error")?.remove();
+      }
+    }
+  });
+  $("sheet-body").addEventListener("click", e=>{
+    const b=e.target.closest("[data-qd]");if(!b)return;
+    const id=b.dataset.q,k=b.dataset.qd,a=qact[id];if(!a||a.phase==="saving")return;
+    if(QK[k]){a.kind=QK[k];a.phase="confirm";a.msg="";openDecision(id,"note");}
+    else if(k==="cancel"){a.kind="";a.phase="idle";a.msg="";openDecision(id,"choices");}
+    else if(k==="save")saveQ(id);
   });
   async function saveQ(id){
-    const a = qact[id]; const x = queueItems().find(q=>q.id===id); if(!a || !x || !mcpRef) return;
-    const note = String(a.note||"").trim();
-    if(a.kind==="Revize" && !note){ a.msg="Revize için ne değişmeli, bir cümle yaz."; renderQueue(); return; }
-    const props = { "Karar":a.kind, "date:Karar Tarihi:start":TODAY, "date:Karar Tarihi:is_datetime":0 };
-    if(note) props["Not"] = (x.r.Not ? String(x.r.Not)+" · " : "") + `${fmtDay(TODAY)} İnceleyen: ${note}`;
-    a.phase="saving"; a.msg=""; document.activeElement && document.activeElement.blur && document.activeElement.blur(); renderQueue();
-    try{ await mcpRef.callTool(SERVER, WRITE, { page_id:id, command:"update_properties", properties:props }); }
-    catch(e){ a.phase="err"; a.msg=writeErr(e); renderQueue(); return; }
-    let ok=false; try{ const pr = await verifyTask(id); ok = !!pr && pr["Karar"]===a.kind; }catch{}
-    if(ok){ x.r.Karar=a.kind; x.r["date:Karar Tarihi:start"]=TODAY; if(props.Not) x.r.Not=props.Not; delete qact[id]; lastQ = `${a.kind} kaydedildi: ${x.r.Kalem}.`; }
-    else { a.phase="err"; a.msg="Karar gönderildi ama geri okumada doğrulanamadı. Notion'da kontrol et."; }
-    try{ await mcpRef.invalidate(SERVER, TOOL); }catch{}
-    renderQueue(); renderApprovals();
+    const a=qact[id],x=queueItems().find(q=>q.id===id);if(!a||!x||!mcpRef||!a.kind||a.phase==="saving")return;
+    const note=String(a.note||"").trim();
+    if(a.kind==="Revize"&&!note){a.msg="Neyin değişmesini istediğini bir cümleyle yaz.";openDecision(id,"note");return;}
+    const props={"Karar":a.kind,"date:Karar Tarihi:start":TODAY,"date:Karar Tarihi:is_datetime":0};
+    if(note)props.Not=(x.r.Not?String(x.r.Not)+" · ":"")+`${fmtDay(TODAY)} İnceleyen: ${note}`;
+    a.phase="saving";a.msg="";openDecision(id,"status");
+    try{
+      await mcpRef.callTool(SERVER, WRITE, {page_id:id,command:"update_properties",properties:props});
+      const pr=await verifyTask(id);
+      if(!pr||pr.Karar!==a.kind)throw Error("Karar geri okumada doğrulanamadı. Yeniden göndermeden önce kontrol et.");
+    }catch(e){a.phase="err";a.msg=e instanceof Error ? e.message : writeErr(e);openDecision(id,"note");return;}
+    x.r.Karar=a.kind;x.r["date:Karar Tarihi:start"]=TODAY;if(props.Not)x.r.Not=props.Not;delete qact[id];
+    lastQ=`${a.kind} kaydedildi: ${x.r.Kalem}.`;
+    $("sheet").dataset.busy="false";renderQueue();renderApprovals();closeSheet();
+    try{await mcpRef.invalidate(SERVER,TOOL)}catch{}
   }
   function openApprovals(){
     const S=state.sync; if(!S) return;
@@ -681,20 +700,29 @@ Object.defineProperty(window,"claude",{value:shim,configurable:false,writable:fa
   // ——— Detay paneli
   let lastFocus=null, sheetRefresh=null;
   function openSheet(eyebrow, title, body, refresh){
-    if($("sheet").hidden) lastFocus=document.activeElement;
+    if($("sheet").hidden){lastFocus=document.activeElement;$("outerPanel").inert=true;}
     $("sheet-eyebrow").textContent=eyebrow; $("sheet-title").textContent=title; $("sheet-body").innerHTML=body;
     sheetRefresh = refresh || null;
     const s=$("sheet"); const wasHidden = s.hidden; s.hidden=false; $("scrim").hidden=false;
     if(wasHidden){ s.classList.remove("in"); void s.offsetWidth; s.classList.add("in"); $("sheet-close").focus(); }
   }
-  function closeSheet(){ $("sheet").hidden=true; $("scrim").hidden=true; sheetRefresh=null; if(lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus(); }
+  function closeSheet(){
+    const sheet=$("sheet");if(sheet.dataset.busy==="true")return;
+    const decision=sheet.dataset.decision==="true";
+    sheet.hidden=true;$("scrim").hidden=true;sheetRefresh=null;$("outerPanel").inert=false;
+    $("sheet-close").disabled=false;delete sheet.dataset.decision;delete sheet.dataset.busy;
+    if(lastFocus&&lastFocus.isConnected&&lastFocus.getClientRects().length)lastFocus.focus();
+    else if(decision)$("onay-heading")?.focus();
+    else $("tabs").querySelector('[aria-pressed="true"]')?.focus();
+  }
   $("sheet-close").addEventListener("click", closeSheet);
   $("scrim").addEventListener("click", closeSheet);
   $("sheet").addEventListener("keydown", e=>{
     if(e.key!=="Tab") return;
     const f=[...$("sheet").querySelectorAll('a[href],button,input,[tabindex="0"]')].filter(el=>!el.hidden && el.offsetParent!==null);
-    if(!f.length) return;
+    if(!f.length){e.preventDefault();return;}
     const first=f[0], last=f[f.length-1];
+    if(!f.includes(document.activeElement)){e.preventDefault();(e.shiftKey?last:first).focus();return;}
     if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
     else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
   });
@@ -1172,7 +1200,7 @@ Yalnızca şu JSON'u döndür:
 
   document.addEventListener("keydown", e=>{
     if(e.metaKey||e.ctrlKey||e.altKey) return;
-    if(e.key==="Escape" && !$("sheet").hidden){ closeSheet(); return; }
+    if(!$("sheet").hidden){if(e.key==="Escape"){e.preventDefault();closeSheet();}if(tab==="bugun"||tab==="onay"||e.key==="Escape")return;}
     const t=e.target; if(t && (t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable)) return;
     const k=e.key.toLowerCase();
     if(k==="/"){ e.preventDefault(); openTasks(null,true); }
@@ -1551,11 +1579,32 @@ Yalnızca şu JSON'u döndür:
       ${CL.ozet&&!CL.saved?`<p class="label" style="margin:0;text-transform:none;letter-spacing:.02em">Kaydet, özeti ve yarının 3 işini Onay Kuyruğu'na "Gün kapanışı" kalemi olarak yazar. Termin önerileri sepete düştü.</p>`:""}`;
   }
 
+  function renderOpsFocus(D){
+    const title=$("ops-focus-title"),meta=$("ops-focus-meta"),code=$("ops-focus-code"),badge=$("ops-focus-state"),button=$("ops-focus-action");
+    if(!title||!meta||!code||!badge||!button)return;
+    const days=(D.tasks||[]).filter(t=>t.c.day&&t.c.day<=TODAY);
+    const priority=t=>t.c.block?0:t.c.late?1:t.c.review?2:3;
+    const focus=days.sort((a,b)=>priority(a)-priority(b)||a.c.day.localeCompare(b.c.day)||String(a.r["Task ID"]).localeCompare(String(b.r["Task ID"])))[0];
+    const id=focus?idOf(focus.r.url):"";
+    badge.hidden=!focus;button.hidden=!id;
+    code.textContent=focus?.r["Task ID"]||"";code.hidden=!code.textContent;
+    if(id)button.dataset.task=id;else delete button.dataset.task;
+    if(!focus){
+      title.textContent=D.tasks?"Bugüne ait açık iş yok":"Görevler okunuyor…";
+      meta.textContent=D.tasks?"Takvim ve bekleyen kararlar aşağıda.":"";
+      return;
+    }
+    title.textContent=focus.r["Görev"]||"Sıradaki görev";
+    badge.textContent=tWord(focus);
+    badge.className="ops-state "+(focus.c.block||focus.c.late?"crit":focus.c.review?"attn":"neutral");
+    meta.textContent=[focus.c.day?"Termin "+fmtDay(focus.c.day):"",ownersText(focus,D)].filter(Boolean).join(" · ");
+  }
+
   // ——— Bugün sekmesi
   function renderToday(D){
     if(!$("view-bugun")) return;
     const ae=document.activeElement; if(ae && ae.closest && ae.closest("#view-bugun") && ae.tagName==="TEXTAREA") return;
-    renderBrief(); $("cal").innerHTML = calRows(); renderDue(D); renderQuiz(); renderBasket(); renderClose();
+    renderOpsFocus(D);renderBrief(); $("cal").innerHTML = calRows(); renderDue(D); renderQuiz(); renderBasket(); renderClose();
     const tm=$("tmoves"); if(tm && D.tasks){ const all=moveList(D); tm.innerHTML = all.length ? all.slice(0,6).map(x=>x.html).join("") + (all.length>6?`<button class="mv-more" type="button" data-open="moves">+${all.length-6} hamle daha</button>`:"") : `<div class="empty">Acil hamle yok.</div>`; }
     const w = queueItems().filter(x=>x.k==="Bekliyor").length, qb=$("t-queue");
     if(qb) qb.innerHTML = state.queue ? (w ? `<button class="mv" type="button" data-tab-go="onay"><span class="dot ${w>3?"crit":"attn"}"></span><span class="tt">Onayını bekleyen ${w} karar</span><span class="go">Onay masası</span><span class="why">Hedef: 1 gün içinde karar</span></button>` : `<div class="empty">Onayını bekleyen karar yok.</div>`) : "";
@@ -1916,7 +1965,7 @@ VERİ (şu an açık marka ve ay): ${ctxText()}`;
   function monthRows(b){return ROWS.filter(r=>r.proje===b.id&&!dead(r)&&r.d&&r.d.getFullYear()===mon.getFullYear()&&r.d.getMonth()===mon.getMonth()).sort((a,c)=>a.d-c.d||a.kod.localeCompare(c.kod))}
   function motif(b,tone){const c=b.ink[tone];if(b.motif==="bowl")return`<circle cx="200" cy="215" r="120" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="2"/><circle cx="200" cy="215" r="88" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="2"/>`;if(b.motif==="arc")return`<path d="M40 330 C120 120 280 120 360 330" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="1.5"/><path d="M70 330 C140 170 260 170 330 330" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="1"/>`;return`<path d="M0 360 L400 140" stroke="${c}" stroke-opacity=".3" stroke-width="1.5"/>`}
   function tile(r,i){const b=B(),tone=r.format==="Video"?3:r.format==="Carousel"?(i%2?2:0):1;let t=strip(r.ad);if(b.up)t=t.toUpperCase();const fi=r.format==="Video"?"▶":r.format==="Carousel"?"⧉":"";
-  return`<button class="ds-tile${cur===r.kod?" on":""}" type="button" data-dk="${esc(r.kod)}" style="background:${b.pal[tone]};color:${b.ink[tone]}" aria-label="${esc(r.kod+" "+r.ad)}"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${motif(b,tone)}</svg><span class="tk"><span class="kc">${esc(r.kod)} · </span>${esc(fd(r.d).slice(0,5))}</span><span class="ts dot ${st(r)}"></span><span class="tc" style="font:${b.font}">${esc(t)}</span><span class="tf">${fi}</span></button>`}
+  return`<button class="ds-tile${cur===r.kod?" on":""}" type="button" data-dk="${esc(r.kod)}" aria-pressed="${cur===r.kod}" style="background:${b.pal[tone]};color:${b.ink[tone]}" aria-label="${esc(r.kod+" "+r.ad)}"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${motif(b,tone)}</svg><span class="tk"><span class="kc">${esc(r.kod)} · </span>${esc(fd(r.d).slice(0,5))}</span><span class="ts dot ${st(r)}"></span><span class="tc" style="font:${b.font}">${esc(t)}</span><span class="tf">${fi}</span></button>`}
   function checks(rows,feed){const o=[];rows.forEach(r=>{
   if(late(r))o.push({k:r.kod,lv:"crit",t:"Tarihi geçti, yayın kaydı yok",s:`${fd(endOf(r))} · ${r.durum}. Yayınlandıysa Yayında + link; değilse yeni tarih.`});
   if(done(r)&&!isStory(r)&&!isPub(r.link))o.push({k:r.kod,lv:"attn",t:"Canlı link eksik",s:"Yayındaki içeriğe Instagram ya da TikTok linki girilmeli."});
@@ -1941,9 +1990,9 @@ VERİ (şu an açık marka ve ay): ${ctxText()}`;
   $("ds-links").innerHTML=L.join("");
   $("ds-prof").innerHTML=`<div class="ds-ava" style="background:${b.pal[0]};color:${b.ink[0]}">${esc(b.name.split(" ")[0].slice(0,5).toUpperCase())}</div><div><b>${esc(b.handle)}</b><small>${esc(b.tag)}</small></div>`;
   $("ds-stats").innerHTML=`<span><b>${feed.length}</b> feed</span><span><b>${side.filter(isStory).length}</b> story</span><span><b>${side.filter(isTT).length}</b> TikTok</span><span><b>${pub}</b> yayında</span>`;
-  const g=feed.slice().reverse(),pad=(3-g.length%3)%3;
-  $("ds-grid").innerHTML=g.length?g.map(tile).join("")+'<div class="ds-tile ghost" aria-hidden="true"></div>'.repeat(pad):'<div class="ds-tile ghost"></div>'.repeat(3);
   if(!rows.find(r=>r.kod===cur))cur=(feed.find(r=>!done(r)&&!late(r))||feed.find(r=>!done(r))||feed[0]||rows[0]||{}).kod||null;
+  const g=feed.slice().reverse(),pad=(3-g.length%3)%3;
+  $("ds-grid").innerHTML=g.length?g.map(tile).join("")+'<div class="ds-tile ghost" aria-hidden="true"></div>'.repeat(pad):'<p class="ds-grid-empty">Bu ay profil grid’ine girecek içerik yok.</p>';
   det(rows);
   $("ds-qc-n").textContent=live?(qc.length?`${qc.length} madde`:"temiz"):"";
   const qv=showAll?qc:qc.slice(0,8);
@@ -1978,7 +2027,7 @@ VERİ (şu an açık marka ve ay): ${ctxText()}`;
   catch(e){const k=e&&e.code;m.textContent=k==="approval_required"?"Notion yazma izni verilmedi; tekrar Kaydet'e basıp izin ver.":k==="needs_reauth"?"Notion bağlantısının süresi dolmuş; claude.ai Ayarlar → Bağlayıcılar.":k==="tool_error"?"Notion reddetti: "+String(e.message||"").slice(0,140):"Kaydedilemedi ("+(k||"bilinmeyen")+"). Kartı Notion'da kontrol et, sonra tekrar dene."}
   finally{const sb=$("ds-e-s");if(sb)sb.disabled=false}}
   const view=$("view-tasarim");
-  view.addEventListener("click",e=>{const t=e.target.closest("button[data-dk]");if(t){cur=t.dataset.dk;render();if(innerWidth<860)$("ds-det").scrollIntoView({behavior:"smooth",block:"start"});return}const b=e.target.closest("[data-db]");if(b){bi=+b.dataset.db;cur=null;showAll=false;store.set("ds-brand",String(bi));render();loadProject()}});
+  view.addEventListener("click",e=>{const t=e.target.closest("button[data-dk]");if(t){cur=t.dataset.dk;render();if(innerWidth<860)$("ds-det").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});return}const b=e.target.closest("[data-db]");if(b){bi=+b.dataset.db;cur=null;showAll=false;store.set("ds-brand",String(bi));render();loadProject()}});
   $("ds-prev").onclick=()=>{mon=new Date(mon.getFullYear(),mon.getMonth()-1,1);cur=null;render()};
   $("ds-next").onclick=()=>{mon=new Date(mon.getFullYear(),mon.getMonth()+1,1);cur=null;render()};
   const note=(t,btn)=>{$("ds-note").hidden=!t;$("ds-note-t").textContent=t||"";$("ds-note-b").hidden=!btn};
@@ -2025,8 +2074,7 @@ window.addEventListener('message',e=>{if(e.source!==f.contentWindow)return;if(e.
 get('rbClose').onclick=close;get('rbScrim').onclick=close;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!drawer.hidden)close()});
 const picker=get('ds-brands');new MutationObserver(()=>{const active=picker.querySelector('[aria-pressed=true]');get('rbPilotEntry').hidden=!!active&&active.dataset.db!=='0'}).observe(picker,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
-const tab=document.querySelector('[data-tab="tasarim"]');tab.click();
-if(new URLSearchParams(location.search).has('yan')){const b=get('rbPilotEntry').querySelector('button');open('editor',b)}
+if(new URLSearchParams(location.search).has('yan')){document.querySelector('[data-tab="tasarim"]').click();const b=get('rbPilotEntry').querySelector('button');open('editor',b)}
 })()
 ;
 (()=>{

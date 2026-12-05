@@ -26,7 +26,7 @@ $('openReview').onclick=$('calendarReview').onclick=()=>go('deliverables');$('op
 $('approve').onclick=()=>begin('approved');$('revision').onclick=()=>begin('revision');$('cancel').onclick=close;
 $('revisionText').oninput=()=>{$('confirm').disabled=!$('revisionText').value.trim()};
 $('confirm').onclick=()=>{if(!decision||state!=='pending')return;const n=$('revisionText').value.trim();if(decision==='revision'&&!n)return;
- state=decision;revisionNote=state==='revision'?n:'';close();render();
+ state=decision;revisionNote=state==='revision'?n:'';close();render();$('decisionLog').focus();
  track('decision',state==='approved'?'Yeni ürün tanıtımı: müşteri onayı (demo).':'Yeni ürün tanıtımı: müşteri düzeltme istedi (demo). '+n);};
 $('requestText').oninput=()=>{$('sendRequest').disabled=!$('requestText').value.trim()||requests.length>=20};
 $('sendRequest').onclick=()=>{const n=$('requestText').value.trim();if(!n||n.length>500||requests.length>=20)return;
@@ -35,5 +35,13 @@ $('sendRequest').onclick=()=>{const n=$('requestText').value.trim();if(!n||n.len
  $('requestText').value='';$('sendRequest').disabled=true;$('formStatus').textContent='Örnek talep kaydedildi; bildirim gönderilmedi.';track('request',kind+' (demo): '+n);
 };
 $('theme').onclick=()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=next;$('theme').setAttribute('aria-label',next==='light'?'Koyu temaya geç':'Açık temaya geç')};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('overlay').hidden){e.stopPropagation();close()}else if(window.parent!==window)window.parent.postMessage({treeraCustomerDemo:'close'},'*')});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'&&!$('overlay').hidden){
+ const items=[$('revisionText'),$('cancel'),$('confirm')].filter(el=>!el.disabled&&el.getClientRects().length);
+ const at=items.indexOf(document.activeElement);
+ if(at<0||(e.shiftKey?at===0:at===items.length-1)){e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus()}
+ return;
+}
+if(e.key!=='Escape')return;
+if(!$('overlay').hidden){e.preventDefault();e.stopPropagation();close()}
+else if(window.parent!==window)window.parent.postMessage({treeraCustomerDemo:'close'},'*')});
 render();

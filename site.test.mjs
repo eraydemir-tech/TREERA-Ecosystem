@@ -33,6 +33,8 @@ test('deployment excludes database, tests and workspace files',async()=>{
    const html=await source('./dist/'+frame+'.html');
    const script=html.match(/<script>([\s\S]+)<\/script>/)?.[1];
    assert.ok(script,frame);
+   assert.match(html,/--tr-deep: #0d0d0d/);
+   assert.doesNotMatch(html,/href="\.\/portal-foundation\.css"/);
    assert.ok(html.includes("script-src 'sha256-"+createHash('sha256').update(script).digest('base64')+"';"),frame);
    assert.doesNotMatch(html,new RegExp('src="./'+frame+'\\.js"'));
    await assert.rejects(exists('./dist/'+frame+'.js'),{code:'ENOENT'});

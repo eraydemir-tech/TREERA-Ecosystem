@@ -10,7 +10,7 @@ const dist=path.join(root,'dist');
 export const publicFiles=Object.freeze([
   'index.html','gizlilik.html','treex.html',
   'styles.css','site.css','site.js',
-  'portal.html','portal.css','portal.js',
+  'portal.html','portal-foundation.css','portal.css','portal.js',
   'portal-customer.html','portal-studio.html'
 ]);
 
@@ -25,7 +25,9 @@ async function copyBrandAssets(src,target){
 const framed=['portal-customer','portal-studio'];
 async function compileIsolatedView(stem){
   const input=ext=>readFile(path.join(root,stem+'.'+ext),'utf8');
-  let [html,css,js]=await Promise.all(['html','css','js'].map(input));
+  const [htmlSource,viewCss,js,foundation]=await Promise.all([...['html','css','js'].map(input),readFile(path.join(root,'portal-foundation.css'),'utf8')]);
+  let html=htmlSource;
+  const css=foundation+'\n'+viewCss;
   // Keep the browser iframe opaque. Same-origin script/style assets would be
   // blocked in that frame, so produce self-contained HTML with a script hash.
   if (/<\/script[\s>]/i.test(js)||/<\/style[\s>]/i.test(css)) {
@@ -33,11 +35,12 @@ async function compileIsolatedView(stem){
   }
   const hash=createHash('sha256').update(js).digest('base64');
   const scriptTag='<script src="./'+stem+'.js" defer></script>';
+  const foundationTag='<link rel="stylesheet" href="./portal-foundation.css">';
   const styleTag='<link rel="stylesheet" href="./'+stem+'.css">';
-  for(const marker of [scriptTag,styleTag,"script-src 'self';",'</body>']) {
+  for(const marker of [scriptTag,foundationTag,styleTag,"script-src 'self';",'</body>']) {
     if(!html.includes(marker))throw new Error(stem+' is missing: '+marker);
   }
-  html=html.replace(scriptTag,'')
+  html=html.replace(scriptTag,'').replace(foundationTag,'')
     .replace(styleTag,()=>'<style>'+css+'</style>')
     .replace("script-src 'self';","script-src 'sha256-"+hash+"';")
     .replace('</body>',()=>'<script>'+js+'</script></body>');

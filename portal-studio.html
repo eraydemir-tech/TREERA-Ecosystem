@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark"><title>TREERA • Örnek Marka · Takvim ve Kapak</title>
+<link rel="stylesheet" href="./portal-foundation.css">
 <link rel="stylesheet" href="./portal-studio.css">
 
 <script src="./portal-studio.js" defer></script><meta name="robots" content="noindex,nofollow">
 </head>
 <body><div class="shell"><header class="top"><div class="mark">treera<i>.</i><small>TASARIM STÜDYOSU</small></div><span class="demo">PİLOT · ÖRNEK VERİ</span></header><div class="switch" role="group" aria-label="Demo rolü"><button id="asÜreten" type="button" aria-pressed="true">Üreten · Üretim</button><button id="asİnceleyen" type="button" aria-pressed="false">İnceleyen · Onay</button></div>
 <main><section id="home">
-<div class="micro green">01 / Örnek Marka · Aralık 2026</div><h1 tabindex="-1" id="homeTitle">Sıradaki iş</h1><div class="row"><p class="sub">Üreten’nın içerik ekranı</p><button id="calOpen" type="button" class="chip">Takvimi aç →</button></div>
+<div class="micro green">01 / Örnek Marka · Aralık 2026</div><h1 tabindex="-1" id="homeTitle">Sıradaki iş</h1><div class="row"><p class="sub">İçerik hazırlayan ekip için</p><button id="calOpen" type="button" class="chip">Takvimi aç →</button></div>
 <div class="section micro">Öne çıkan</div><button type="button" class="ticket" id="open" aria-label="Yeni ürün tanıtımı içeriğini aç">
-<div class="art" id="homeArt" aria-hidden="true"><img id="homeCover" alt="" hidden><span class="micro">Ürün Serisi</span><strong>Orange<br>Chicken</strong><b>GERÇEK KAPAK BEKLENİYOR</b></div>
+<div class="art" id="homeArt" aria-hidden="true"><img id="homeCover" alt="" hidden><span class="micro">Ürün Serisi</span><strong>Yeni ürün<br>tanıtımı</strong><b>GERÇEK KAPAK BEKLENİYOR</b></div>
 <div class="info"><div class="row"><span class="micro">11 Ara Cuma · 11.30</span><span class="pill prod js-state">Üretimde</span></div><h2>Yeni ürün tanıtımı</h2><div class="row"><span class="sub">Instagram · Carousel</span><span class="arrow" aria-hidden="true">↗</span></div></div></button>
 <div class="section micro">Sonraki içerikler</div><button type="button" class="mini" data-other="Hafta sonu içeriği"><span><b>Hafta sonu içeriği</b><span class="sub" style="display:block">12 Ara · 12.00 · Feed</span></span><span class="arrow" aria-hidden="true">›</span></button>
 <button type="button" class="mini" data-other="Marka hikâyesi"><span><b>Marka hikâyesi</b><span class="sub" style="display:block">15 Ara · 19.00 · Reels</span></span><span class="arrow" aria-hidden="true">›</span></button>
@@ -32,9 +33,9 @@
 <div class="gridInfo"><span id="gridCount"></span><span id="gridMissing"></span></div>
 <div id="tiles" class="monthlyTiles" aria-label="Örnek Marka Aralık feed kartları"></div>
 <div class="gridNotes"><p id="gridExplain" class="footnote"></p><p class="footnote" id="outsideGrid"></p></div>
-</section></section><section id="review" hidden><div class="micro green">02 / Örnek Marka · İçerik onayı</div><h1 id="reviewTitle" tabindex="-1">Onay kutusu</h1><p class="sub" id="reviewLead">Üreten’dan gelen işler burada görünür.</p>
+</section></section><section id="review" hidden><div class="micro green">02 / Örnek Marka · İçerik onayı</div><h1 id="reviewTitle" tabindex="-1">Onay kutusu</h1><p class="sub" id="reviewLead">Ekipten gelen işler burada görünür.</p>
 <div class="section micro">Gelen içerik</div><div id="inboxEmpty" class="brief">Henüz onaya gönderilen içerik yok. Üreten görünümünden Yeni ürün tanıtımı kartını gönder.</div>
-<article id="reviewCard" class="review-card" hidden><div class="row"><span class="micro green">ÜRÜN SERİSİ</span><span class="pill js-state">Onayda</span></div><h2>Yeni ürün tanıtımı</h2><p class="sub">Üreten · 11 Ara Cuma, 11.30 TSİ · Instagram Carousel</p><div class="art detail-art" id="reviewArt"><img id="reviewCover" alt="Üreten’nın seçtiği kapak" hidden><span class="micro">4:5 / kapak</span><strong>Kapak henüz eklenmedi.</strong></div><div class="brief"><h3>Üreten’nın notu</h3><p id="submitNote"></p></div>
+<article id="reviewCard" class="review-card" hidden><div class="row"><span class="micro green">ÜRÜN SERİSİ</span><span class="pill js-state">Onayda</span></div><h2>Yeni ürün tanıtımı</h2><p class="sub">Üreten · 11 Ara Cuma, 11.30 TSİ · Instagram Carousel</p><div class="art detail-art" id="reviewArt"><img id="reviewCover" alt="Üretim ekibinin seçtiği kapak" hidden><span class="micro">4:5 / kapak</span><strong>Kapak henüz eklenmedi.</strong></div><div class="brief"><h3>Üretim notu</h3><p id="submitNote"></p></div>
 <details class="caption"><summary>Caption taslağı</summary><p id="reviewCaption"></p></details>
 <div id="decisionCard" class="okbox" role="status" hidden><b id="decisionTitle"></b><br><span id="decisionText"></span></div></article></section></main>
 <div class="bar" id="bar"><button type="button" id="cta">Sıradaki içeriği aç →</button><div class="review-actions" id="reviewActions" hidden><button type="button" id="revise">Düzeltme iste</button><button type="button" id="approve">Onayla</button></div><p id="barNote">Örnek veri · hiçbir değişiklik canlıya gitmez</p></div>

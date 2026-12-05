@@ -1,4 +1,5 @@
-<!doctype html><html lang="tr"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data: blob:; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="./portal.css">
+<!doctype html><html lang="tr"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data: blob:; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="./portal-foundation.css">
+<link rel="stylesheet" href="./portal.css">
 <title>TREERA OS · Çalışır Panel Önizlemesi</title>
 <script src="./portal.js" defer></script>
 <meta name="robots" content="noindex,nofollow">
@@ -39,9 +40,21 @@
   <div class="notice" id="tos-gate" hidden><p id="tos-gate-t"></p><button class="tbtn" id="tos-gate-b" type="button" hidden>Erişim iste</button></div>
 
   <div class="views" id="view-bugun">
-    <section data-priv="owner">
-      <div class="sl"><span class="label">Sabah brifingi</span><span class="aside">Claude · takvim, işler, tahsilat ve onaylardan</span></div>
-      <div id="brief"></div>
+    <header class="ops-intro">
+      <p class="ops-eyebrow">01 / Operasyon</p>
+      <h1 id="ops-heading" tabindex="-1">Bugün</h1>
+      <p>Önce sıradaki iş, sonra takvim ve kalan kararlar.</p>
+    </header>
+    <section class="ops-feature" aria-labelledby="ops-focus-title">
+      <div class="ops-feature-top">
+        <span class="ops-feature-label"><span class="ops-eyebrow">Sıradaki iş</span><span id="ops-focus-code" hidden></span></span>
+        <span class="ops-state" id="ops-focus-state" hidden></span>
+      </div>
+      <h2 id="ops-focus-title">Görevler okunuyor…</h2>
+      <p id="ops-focus-meta" class="ops-copy" role="status"></p>
+      <button type="button" id="ops-focus-action" class="ops-action ops-feature-link" hidden>İşi aç
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 12h12m-5-5 5 5-5 5"/></svg>
+      </button>
     </section>
     <div class="tgrid">
       <section>
@@ -58,6 +71,10 @@
       <div class="sl"><span class="label">Termini bugün ya da geçmiş</span><span class="aside" id="m-due"></span></div>
       <div class="list" id="tdue"><div class="empty">Görevler okunuyor…</div></div>
     </section>
+    <section data-priv="owner">
+      <div class="sl"><span class="label">Sabah brifingi</span><span class="aside">Claude · takvim, işler, tahsilat ve onaylardan</span></div>
+      <div id="brief"></div>
+    </section>
     <section>
       <div class="sl"><span class="label">Soru turu</span><span class="aside">Claude bloke ve geciken işleri kısa sorularla çözer</span></div>
       <div id="quiz"></div>
@@ -72,16 +89,19 @@
     </section>
   </div>
 
-  <div class="views" id="view-onay" hidden><div class="rb-card" id="customerDesk"><span class="label">MÜŞTERİ PORTALI / DEMO</span><h3>Müşteri hareketleri</h3><p id="customerEmpty">Henüz örnek talep veya müşteri kararı yok.</p><ol id="customerEvents" aria-live="polite"></ol><button class="rb-launch" type="button" id="openCustomerDesk" aria-haspopup="dialog">Müşteri görünümünü aç →</button></div><div class="rb-card"><span class="label">TASARIM STÜDYOSU / ÖRNEK MARKA</span><h3>İçerik onay kutusu</h3><p>Mobil demoda Üreten’nın gönderdiği kartlar aynı oturumda buradan da açılır.</p><button class="rb-launch" type="button" data-rb-open="reviewer">Örnek Marka onaylarını aç →</button></div>
+  <div class="views" id="view-onay" hidden>
+    <header class="ops-intro"><p class="ops-eyebrow">02 / Kararlar</p><h1 id="onay-heading" tabindex="-1">Onay masası</h1><p>Önce bekleyen kararlar. Ekip ve müşteri bildirimleri altta, ayrı durur.</p></header>
+
     <section>
       <div class="sl"><span class="label">Onayını bekleyenler</span><span class="aside">Hedef: 1 gün içinde karar</span></div>
       <div class="qstat" id="q-stat"><span class="label">Onay Kuyruğu okunuyor…</span></div>
       <div class="qlist" id="qlist"><div class="empty">Onay Kuyruğu okunuyor…</div></div>
     </section>
     <section>
-      <div class="sl"><span class="label">Kararın verildi · sistem uygulayacak</span><span class="aside">Sonraki çalıştırma uygular, revize notunu Ekip Bülteni'ne yazar</span></div>
+      <div class="sl"><span class="label">Kaydedilen kararlar</span><span class="aside">Karar kaydı yayına alındı demek değildir.</span></div>
       <div class="qdone" id="qdone"><div class="empty">—</div></div>
     </section>
+    <div class="ops-inboxes"><div class="rb-card" id="customerDesk"><span class="label">MÜŞTERİ PORTALI / DEMO</span><h3>Müşteri hareketleri</h3><p id="customerEmpty">Henüz örnek talep veya müşteri kararı yok.</p><ol id="customerEvents" aria-live="polite"></ol><button class="rb-launch" type="button" id="openCustomerDesk" aria-haspopup="dialog">Müşteri görünümünü aç →</button></div><div class="rb-card"><span class="label">TASARIM STÜDYOSU / ÖRNEK MARKA</span><h3>İçerik onay kutusu</h3><p>Ekipten gelen örnek içerik kartları ayrı bir kutuda açılır.</p><button class="rb-launch" type="button" data-rb-open="reviewer">Örnek Marka onaylarını aç →</button></div></div>
   </div>
 
   <div class="views" id="view-tasarim" hidden>
@@ -164,7 +184,7 @@
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
-  <div class="sh-h"><div><div class="label" id="sheet-eyebrow"></div><h2 id="sheet-title"></h2></div><button class="tbtn" id="sheet-close" type="button">Kapat</button></div>
+  <div class="sh-h"><div><div class="label" id="sheet-eyebrow"></div><h2 id="sheet-title" tabindex="-1"></h2></div><button class="tbtn" id="sheet-close" type="button">Kapat</button></div>
   <div class="sh-b" id="sheet-body"></div>
 </aside>
 

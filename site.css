@@ -304,3 +304,15 @@
       cursor: pointer;
       box-shadow: 0 0 8px var(--accent2);
     }
+
+/* Respect OS motion preference without hiding copy or primary actions. */
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+@media (hover:none),(pointer:coarse){
+ .cursor-dot{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ #hero,.reveal,.section-zoom,.expert-card,.matrix-node{transform:none!important;opacity:1!important}
+ .cursor-dot{display:none}
+}

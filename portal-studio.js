@@ -57,11 +57,11 @@ function paint(){fillSmallCovers();
  $('asÜreten').setAttribute('aria-pressed',String(!reviewer));$('asİnceleyen').setAttribute('aria-pressed',String(reviewer));
  $('home').hidden=reviewer||detail||cal;$('detail').hidden=!detail;$('calendar').hidden=!cal;$('review').hidden=!reviewer;if(cal)calendarView();if(detail)drawDetail();
  $('inboxEmpty').hidden=state!=='draft';$('reviewCard').hidden=state==='draft';
- $('reviewLead').textContent=state==='pending'?'1 içerik kararını bekliyor.':state==='draft'?'Üreten’dan gelen işler burada görünür.':'Bekleyen onay yok. Son karar kartta.';
+ $('reviewLead').textContent=state==='pending'?'1 içerik kararını bekliyor.':state==='draft'?'Ekipten gelen işler burada görünür.':'Bekleyen onay yok. Son karar kartta.';
  $('bar').hidden=cal||(detail&&sample)||(reviewer&&state!=='pending');$('cta').hidden=reviewer;$('reviewActions').hidden=!(reviewer&&state==='pending');
  $('cta').disabled=detail&&['pending','approved'].includes(state);
  $('cta').textContent=!detail?'Sıradaki içeriği aç →':state==='pending'?'Onay bekliyor':state==='approved'?'Onaylandı ✓':state==='revision'?'Tekrar onaya gönder →':'Onaya gönder →';
- $('barNote').textContent=reviewer?'Karar yalnızca bu demoda kaydedilir.':!detail?'Örnek veri · canlı sisteme yazılmaz':state==='approved'?'Onaylandı · otomatik yayın yapılmaz':state==='pending'?'İnceleyen’ın kararı bekleniyor · demo':'İnceleyen’a gider · demo';
+ $('barNote').textContent=reviewer?'Karar yalnızca bu demoda kaydedilir.':!detail?'Örnek veri · canlı sisteme yazılmaz':state==='approved'?'Onaylandı · otomatik yayın yapılmaz':state==='pending'?'İnceleme kararı bekleniyor · demo':'İncelemeye gider · demo';
  document.querySelectorAll('.js-state').forEach(e=>{e.textContent=names[state];e.classList.toggle('prod',state==='draft');e.classList.toggle('rev',state==='revision')});
  $('submitNote').textContent=submitNote||'Not eklenmedi.';
  $('reviewCaption').textContent=$('caption').textContent;
@@ -71,7 +71,7 @@ function paint(){fillSmallCovers();
  $('decisionText').textContent=state==='revision'?revisionNote:'Yayın yapılmadı; yalnızca içerik onaylandı.';
  $('receipt').hidden=state==='draft'||sample;$('receipt').classList.toggle('revise',state==='revision');
  $('receipt').querySelector('b').textContent=names[state]+' · Demo';
- $('receiptText').textContent=state==='revision'?'İnceleyen: '+revisionNote:state==='approved'?'İnceleyen onayladı. Otomatik yayın yapılmadı.':submitNote?'Gönderdiğin not: '+submitNote:'İnceleyen’ın kararı bekleniyor.';
+ $('receiptText').textContent=state==='revision'?'İnceleyen: '+revisionNote:state==='approved'?'İnceleyen onayladı. Otomatik yayın yapılmadı.':submitNote?'Gönderdiğin not: '+submitNote:'İnceleme kararı bekleniyor.';
 }
 function go(p){page=p;paint();window.scrollTo(0,0);$(role==='reviewer'?'reviewTitle':p==='detail'?'detailTitle':p==='calendar'?'calTitle':'homeTitle').focus({preventScroll:true})}
 function switchRole(r){if(role===r)return;role=r;if(r==='editor'&&state!=='draft')openContent('orange','home');else go('home')}
@@ -80,15 +80,15 @@ function modal(title,desc,kind=''){
  $('cancel').textContent=kind?'Vazgeç':'Kapat';$('noteField').hidden=!['send','revise'].includes(kind);$('confirm').hidden=!kind;
  $('confirm').textContent=kind==='revise'?'Düzeltmeye gönder':kind==='approve'?'Onayla':'Onaya gönder';
  $('noteLabel').textContent=kind==='revise'?'Üreten neyi düzeltmeli? (zorunlu)':'İnceleyen’a kısa not (isteğe bağlı)';$('note').value='';
- $('note').placeholder=kind==='revise'?'Örn. Kapakta ürünün tamamıyi kullanalım.':'Örn. Kapak için iki kare seçtim.';
+ $('note').placeholder=kind==='revise'?'Örn. Kapakta ürünün tamamını kullanalım.':'Örn. Kapak için iki kare seçtim.';
  $('confirm').disabled=kind==='revise';$('screen').hidden=false;document.querySelector('.shell').inert=true;$('dialogTitle').focus();
 }
 function close(){document.querySelector('.shell').inert=false;$('screen').hidden=true;action='';if(last&&!last.disabled)last.focus()}
 $('asÜreten').onclick=()=>switchRole('editor');$('asİnceleyen').onclick=()=>switchRole('reviewer');
 $('open').onclick=()=>openContent('orange','home');$('back').onclick=()=>go(origin);
 $('cta').onclick=()=>page==='home'?openContent('orange','home'):modal('Yeni ürün tanıtımı onaya gitsin mi?','Bu deneme kimseye mesaj atmaz ve Notion’a yazmaz.','send');
-$('approve').onclick=()=>{if(state==='pending')modal('Yeni ürün tanıtımı’ı onayla','Üreten kartta onayı görür. Bu işlem içeriği yayınlamaz.','approve')};
-$('revise').onclick=()=>{if(state==='pending')modal('Düzeltme iste','Notun aynı içerik kartında Üreten’ya gösterilir.','revise')};
+$('approve').onclick=()=>{if(state==='pending')modal('Yeni ürün tanıtımını onayla','Üreten kartta onayı görür. Bu işlem içeriği yayınlamaz.','approve')};
+$('revise').onclick=()=>{if(state==='pending')modal('Düzeltme iste','Notun aynı içerik kartında üretim ekibine gösterilir.','revise')};
 $('note').oninput=()=>{if(action==='revise')$('confirm').disabled=!$('note').value.trim()};
 $('cancel').onclick=close;$('screen').onclick=e=>{if(e.target===$('screen'))close()};
 document.addEventListener('keydown',e=>{if($('screen').hidden)return;if(e.key==='Escape'){e.preventDefault();close();return}if(e.key==='Tab'){const items=[$('note'),$('cancel'),$('confirm')].filter(x=>!x.hidden&&!x.disabled&&!x.closest('[hidden]'));const i=items.indexOf(document.activeElement);if(i===-1||(!e.shiftKey&&i===items.length-1)||(e.shiftKey&&i===0)){e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus()}}});
