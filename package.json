@@ -3,8 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test pilot/api.test.mjs && node scripts/verify-sql.mjs"
+    "test": "node --test portal-api.test.mjs && node verify-treera-sql.mjs"
   },
-  "devDependencies": {"@electric-sql/pglite": "0.6.1"},
-  "engines": {"node": ">=20"}
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

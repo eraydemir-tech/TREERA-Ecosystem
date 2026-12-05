@@ -1,8 +1,10 @@
 node_modules/
-
-# OS dosyaları
+.env
+.env.*
+!.env.example
+.vercel/
+supabase/.temp/
 .DS_Store
 **/.DS_Store
-
-# Derlenen / paketlenen çıktılar
+*.pem
 treera-logo-full-pack.zip
