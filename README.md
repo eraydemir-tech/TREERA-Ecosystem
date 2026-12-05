@@ -29,3 +29,10 @@ Yerelde `http://127.0.0.1:8080/portal.html` aç. Vercel önizlemesi hazırlanır
 - Müşteriye açılacak sürümde müşteri hesabı, marka üyeliği ve yalnız ekip tarafından paylaşılmış içeriklere erişim **sunucuda** doğrulanır. Ekip, müşteri ve finans erişimi ayrıdır. Bu demo üretim yetkilendirmesi değildir.
 - Mevcut migration yalnız ekip pilotunu kurar; müşteri erişimi veya gerçek veri eklemez. Supabase Auth bağlanmadan, yetkisiz hesapla erişim testi yapılmadan ve örnek veri gerçek veriyle değiştirilmeden müşteri daveti yok.
 - Public repoya gerçek müşteri verisi, oturum, veritabanı bağlantı dizesi, service role/secret anahtarı veya özel dosya bağlantısı koyma. Gerçek veriyi GitHub’a hiç koyma; sunucu tarafında kalmalı.
+
+## Tasarım veya kod incelemesine başla
+
+- **Tek rehber:** [AGENTS.md](AGENTS.md). Claude Code, [CLAUDE.md](CLAUDE.md) üzerinden aynı rehberi okur. Diğer araçlara yeni iş vermeden önce bu dosyayı okut; ikinci bir kural seti kopyalama.
+- **Yerel yayın provası:** `npm ci && npm test && npm run build` ardından `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist`. Site kaynaklarını değil, Vercel'in dağıtacağı aynı çıktı klasörünü denersin.
+- **İnceleme sırası:** Ana sayfa → Portal · Demo → Tasarım Stüdyosu ve Müşteri Portalı. Talep ve düzeltmenin ekip Onay Masası’nda göründüğünü kontrol et. Sonra görsel revizyonu sayfanın kendi CSS dosyasından yap.
+- **Sınır:** Önizleme tek oturumluk prototip. Gerçek oturum, veri taşıma, dosya erişimi ve müşteri daveti henüz yok. `styles.css` ana sitenin eski Tailwind çıktısıdır; yardımcı sınıf eklemek gerekirse `npm run css:rebuild` ile yenile, görsel regresyonu kontrol et.

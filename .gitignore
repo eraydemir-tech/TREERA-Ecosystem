@@ -8,3 +8,6 @@ supabase/.temp/
 **/.DS_Store
 *.pem
 treera-logo-full-pack.zip
+
+# Static deployment output
+dist/

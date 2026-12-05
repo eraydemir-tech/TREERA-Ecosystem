@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test portal-api.test.mjs && node verify-treera-sql.mjs"
+    "test": "node --test portal-api.test.mjs site.test.mjs && node verify-treera-sql.mjs",
+    "build": "node build-site.mjs",
+    "css:rebuild": "npx --yes tailwindcss@3.4.17 -i ./src/input.css -o ./styles.css --minify"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1"
